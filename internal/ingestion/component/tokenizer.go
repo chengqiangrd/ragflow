@@ -1109,7 +1109,12 @@ func concatFields(ck schema.ChunkDoc, fields []string) string {
 		case "text":
 			b.WriteString(schema.ContextualText(ck))
 		case "questions":
-			b.WriteString(ck.Questions)
+			if ck.Questions != "" {
+				b.WriteString(ck.Questions)
+			} else if questions, ok := ck.GetExtraStringSlice("question_kwd"); ok {
+				// Extractor stores auto-generated questions in question_kwd.
+				b.WriteString(strings.Join(questions, "\n"))
+			}
 		case "keywords":
 			b.WriteString(ck.Keywords)
 		case "summary":
